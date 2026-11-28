@@ -68,8 +68,7 @@ struct ContentView: View {
     }
 
     /// A failed request must leave the loading view instead of spinning forever.
-    /// The retry action reuses the same request path and keeps the last error
-    /// visible until a request succeeds.
+    /// The retry action reuses the same request path.
     private func loadWeather(for location: CLLocationCoordinate2D) async {
         guard !isLoadingWeather else { return }
         isLoadingWeather = true
@@ -85,6 +84,8 @@ struct ContentView: View {
                 forecast = days
                 showWeatherView = true
             }
+        } catch let error as WeatherRequestError {
+            weatherError = error.errorDescription
         } catch {
             weatherError = "We couldn't load the weather. Check your connection and try again."
         }

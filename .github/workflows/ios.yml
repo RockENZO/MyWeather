@@ -23,12 +23,20 @@ jobs:
         run: |
           swiftc MyWeather/ForecastGeometry.swift scripts/test-forecast.swift -o "$RUNNER_TEMP/test-forecast"
           "$RUNNER_TEMP/test-forecast"
+      - name: Test weather API client without credentials
+        run: |
+          swiftc MyWeather/Managers/WeatherManager.swift scripts/test-weather-client.swift -o "$RUNNER_TEMP/test-weather-client"
+          "$RUNNER_TEMP/test-weather-client"
       - name: Build iOS app without signing
         run: >-
           xcodebuild -project MyWeather.xcodeproj -scheme MyWeather
           -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
           -derivedDataPath "$RUNNER_TEMP/MyWeather-build"
           CODE_SIGNING_ALLOWED=NO build
+      - name: Verify the app includes a location purpose string
+        run: |
+          purpose=$(/usr/libexec/PlistBuddy -c 'Print :NSLocationWhenInUseUsageDescription' "$RUNNER_TEMP/MyWeather-build/Build/Products/Debug-iphonesimulator/MyWeather.app/Info.plist")
+          test -n "$purpose"
   capture:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

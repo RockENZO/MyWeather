@@ -30,8 +30,8 @@ See [capture metadata](docs/demo-capture/manifest.json) and
 
 ## Installation
 1. Clone the repository
-2. Open the project in Xcode
-3. Build and run the project on your simulator or device.
+2. Open the project in Xcode. For live weather, open **Product → Scheme → Edit Scheme → Run → Arguments** and add `OPENWEATHER_API_KEY` under **Environment Variables** in a local, unshared scheme. Use an active OpenWeather key with access to the current weather and 5-day forecast endpoints.
+3. Run from Xcode on your simulator or device, then use the location button. The key is available to that Xcode-launched process. Keep the scheme local and leave the key out of source control. For a run without credentials, follow the [recorded demo instructions](docs/RECORDING.md).
 
 ## Usage
 1. On launch, the app displays a launching animation.
@@ -69,6 +69,15 @@ Run the geometry checks without an API key or network access:
 ```sh
 swiftc MyWeather/ForecastGeometry.swift scripts/test-forecast.swift -o /tmp/test-forecast
 /tmp/test-forecast
+```
+
+The API client regression checks use the checked-in capture and stubbed HTTP
+responses. They cover both endpoints, missing configuration, rejected keys,
+rate limiting, and successful decoding without a live key:
+
+```sh
+swiftc MyWeather/Managers/WeatherManager.swift scripts/test-weather-client.swift -o /tmp/test-weather-client
+/tmp/test-weather-client
 ```
 
 CI also builds the iOS Simulator app without signing. These checks do not verify

@@ -6,42 +6,66 @@
 //
 
 import Foundation
-import CoreLocation
 
-// WeatherManager.swift
+enum WeatherRequestError: LocalizedError {
+    case missingAPIKey
+    case invalidURL
+    case invalidResponse
+    case httpStatus(Int)
 
-import Foundation
-import CoreLocation
+    var errorDescription: String? {
+        switch self {
+        case .missingAPIKey:
+            return "Set OPENWEATHER_API_KEY in the local Xcode run scheme to load live weather."
+        case .httpStatus(401), .httpStatus(403):
+            return "OpenWeather rejected the API key. Check that the key is active and can access this forecast."
+        case .httpStatus(429):
+            return "OpenWeather's request limit was reached. Try again later."
+        default:
+            return "The weather service couldn't complete the request. Try again shortly."
+        }
+    }
+}
 
-class WeatherManager {
-    // HTTP request to get the current weather depending on the coordinates we got from LocationManager
-    func getCurrentWeather(latitude: CLLocationDegrees, longitude: CLLocationDegrees) async throws -> ResponseBody {
-        guard let url = URL(string: "https://api.openweathermap.org/data/2.5/weather?lat=\(latitude)&lon=\(longitude)&appid=\("API_keys")&units=metric") else { fatalError("Missing URL") }
+final class WeatherManager {
+    private let apiKey: String?
+    private let session: URLSession
 
-        let urlRequest = URLRequest(url: url)
-        
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
-        
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else { fatalError("Error while fetching data") }
-        
-        let decodedData = try JSONDecoder().decode(ResponseBody.self, from: data)
-        
-        return decodedData
+    init(apiKey: String? = ProcessInfo.processInfo.environment["OPENWEATHER_API_KEY"],
+         session: URLSession = .shared) {
+        self.apiKey = apiKey?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.session = session
     }
 
-    // HTTP request to get the weather forecast depending on the coordinates we got from LocationManager
-    func getWeatherForecast(latitude: CLLocationDegrees, longitude: CLLocationDegrees) async throws -> ForecastResponse {
-        guard let url = URL(string: "https://api.openweathermap.org/data/2.5/forecast?lat=\(latitude)&lon=\(longitude)&appid=\("API_keys")&units=metric") else { fatalError("Missing URL") }
+    func getCurrentWeather(latitude: Double, longitude: Double) async throws -> ResponseBody {
+        try await fetch(endpoint: "weather", latitude: latitude, longitude: longitude)
+    }
 
-        let urlRequest = URLRequest(url: url)
-        
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
-        
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else { fatalError("Error while fetching data") }
-        
-        let decodedData = try JSONDecoder().decode(ForecastResponse.self, from: data)
-        
-        return decodedData
+    func getWeatherForecast(latitude: Double, longitude: Double) async throws -> ForecastResponse {
+        try await fetch(endpoint: "forecast", latitude: latitude, longitude: longitude)
+    }
+
+    private func fetch<Result: Decodable>(
+        endpoint: String, latitude: Double, longitude: Double
+    ) async throws -> Result {
+        guard let apiKey, !apiKey.isEmpty else { throw WeatherRequestError.missingAPIKey }
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "api.openweathermap.org"
+        components.path = "/data/2.5/\(endpoint)"
+        components.queryItems = [
+            URLQueryItem(name: "lat", value: String(latitude)),
+            URLQueryItem(name: "lon", value: String(longitude)),
+            URLQueryItem(name: "appid", value: apiKey),
+            URLQueryItem(name: "units", value: "metric"),
+        ]
+        guard let url = components.url else { throw WeatherRequestError.invalidURL }
+        let (data, response) = try await session.data(from: url)
+        guard let http = response as? HTTPURLResponse else { throw WeatherRequestError.invalidResponse }
+        guard (200..<300).contains(http.statusCode) else {
+            throw WeatherRequestError.httpStatus(http.statusCode)
+        }
+        return try JSONDecoder().decode(Result.self, from: data)
     }
 }
 
