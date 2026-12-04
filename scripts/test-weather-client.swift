@@ -54,6 +54,20 @@ struct WeatherClientTests {
         let forecast = try await weather.getWeatherForecast(latitude: -34.9, longitude: 138.6)
         precondition(!current.name.isEmpty && !forecast.list.isEmpty)
 
+        let locale = Locale(identifier: "en_US")
+        precondition(current.conditionLabel == current.weather.first?.main)
+        var cold = current
+        cold.main.feels_like = -7.6
+        cold.weather = []
+        precondition(cold.feelsLikeLabel(locale: locale) == "-8°")
+        precondition(cold.conditionLabel == "Conditions unavailable")
+        cold.weather = [.init(id: 0, main: " ", description: "", icon: "")]
+        precondition(cold.conditionLabel == "Conditions unavailable")
+        for (value, label) in [(12.3, "12°"), (-0.2, "0°"), (0.0, "0°")] {
+            cold.main.feels_like = value
+            precondition(cold.feelsLikeLabel(locale: locale) == label)
+        }
+
         for key in [nil, "  "] {
             let unconfigured = WeatherManager(apiKey: key, session: session)
             do {

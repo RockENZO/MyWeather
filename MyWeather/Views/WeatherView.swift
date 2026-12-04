@@ -20,7 +20,6 @@ struct WeatherView: View {
     @State private var cardHeight: CGFloat = 0
     
     @State private var region: MKCoordinateRegion
-    @State private var animatedTemperature: Int = 0
 
     init(weather: ResponseBody, forecast: ForecastResponse, observationDate: Date? = nil) {
         self.observationDate = observationDate
@@ -74,7 +73,7 @@ struct WeatherView: View {
                                 .bold()
                                 .foregroundColor(.glassText)
                             
-                            Text("\(weather.weather[0].main)")
+                            Text(weather.conditionLabel)
                                 .font(bodyFont)
                                 .bold()
 
@@ -83,21 +82,12 @@ struct WeatherView: View {
                         
                         Spacer()
                         
-                        Text("\(animatedTemperature)°") // Use animated temperature
+                        Text(weather.feelsLikeLabel())
                             .font(.system(size: 80))
                             .fontWeight(.bold)
                             .padding()
                             .foregroundColor(.glassText)
-                            .onAppear {
-                                let targetTemperature = Int(weather.main.feelsLike)
-                                Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { timer in
-                                    if animatedTemperature < targetTemperature {
-                                        animatedTemperature += 1
-                                    } else {
-                                        timer.invalidate()
-                                    }
-                                }
-                            }
+                            .accessibilityLabel("Feels like \(weather.feelsLikeLabel())")
                     }
                     
                     Spacer()

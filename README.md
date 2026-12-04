@@ -73,7 +73,8 @@ swiftc MyWeather/ForecastGeometry.swift scripts/test-forecast.swift -o /tmp/test
 
 The API client regression checks use the checked-in capture and stubbed HTTP
 responses. They cover both endpoints, missing configuration, rejected keys,
-rate limiting, and successful decoding without a live key:
+rate limiting, successful decoding, and the current-weather labels for negative
+feels-like temperatures and missing conditions. The checks need no live key:
 
 ```sh
 swiftc MyWeather/Managers/WeatherManager.swift scripts/test-weather-client.swift -o /tmp/test-weather-client
