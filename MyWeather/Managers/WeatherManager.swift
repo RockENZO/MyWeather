@@ -201,4 +201,16 @@ extension ResponseBody.MainResponse {
     var tempMax: Double { return temp_max }
 }
 
+extension ResponseBody {
+    var conditionLabel: String {
+        weather.lazy.map(\.main)
+            .first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            ?? "Conditions unavailable"
+    }
 
+    func feelsLikeLabel(locale: Locale = .current) -> String {
+        let rounded = main.feelsLike.rounded()
+        let temperature = rounded == 0 ? 0 : rounded
+        return temperature.formatted(.number.precision(.fractionLength(0)).locale(locale)) + "°"
+    }
+}
