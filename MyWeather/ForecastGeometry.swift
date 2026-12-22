@@ -9,6 +9,23 @@ enum ForecastGeometry {
         let y: Double
     }
 
+    /// One label per forecast entry: the weekday at the first entry of each day in the
+    /// forecast city's own time zone, and an empty string elsewhere. OpenWeather's
+    /// `dt_txt` is UTC, so days are taken from the Unix time and the city's UTC offset.
+    /// The first day is left unlabeled when it has too few entries for its label to fit.
+    static func dayLabels(unixTimes: [Int], secondsFromGMT: Int, locale: Locale = .current) -> [String] {
+        let zone = TimeZone(secondsFromGMT: secondsFromGMT) ?? .gmt
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: zone).weekday(.abbreviated)
+        let dates = unixTimes.map { Date(timeIntervalSince1970: TimeInterval($0)) }
+        var starts = dates.indices.filter { $0 == 0 || !calendar.isDate(dates[$0], inSameDayAs: dates[$0 - 1]) }
+        if starts.count > 1, starts[1] < 4 { starts.removeFirst() }
+        var labels = [String](repeating: "", count: dates.count)
+        for index in starts { labels[index] = dates[index].formatted(style) }
+        return labels
+    }
+
     static func points(_ input: [(time: String, temp: Double)]) -> [Point] {
         let valid = input.filter { $0.temp.isFinite }
         let smoothed = valid.indices.map { index -> (time: String, temp: Double) in

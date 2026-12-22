@@ -14,7 +14,7 @@ See [capture metadata](docs/demo-capture/manifest.json) and
 
 ## Features
 - Current weather data (temperature, feels like, min/max, humidity, wind, pressure, visibility, cloudiness)
-- 3-hour forecast observations displayed as a smooth line graph
+- 3-hour forecast observations displayed as a smooth line graph, with day labels in the forecast city's time zone
 - Location-based weather using CoreLocation
 - Launch animation with smooth transitions
 - Loading view with animated color cycling

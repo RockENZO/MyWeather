@@ -29,51 +29,45 @@ struct LineGraph: View {
                         .frame(width: width, height: height)
                 } else {
 
-                    HStack(spacing: 0) {
-                        ZStack {
-                            Path { path in
-                                for (index, point) in points.enumerated() {
-                                    let xPosition = width * point.x
-                                    let yPosition = height * point.y
-                                    
-                                    if index == 0 {
-                                        path.move(to: CGPoint(x: xPosition, y: yPosition))
-                                    } else {
-                                        path.addLine(to: CGPoint(x: xPosition, y: yPosition))
-                                    }
-                                }
+                    // Leave room for temperatures above the line and day labels below it.
+                    let plot = CGRect(x: 22, y: 26, width: max(0, width - 44), height: max(0, height - 52))
+                    let positions = points.map {
+                        CGPoint(x: plot.minX + plot.width * $0.x, y: plot.minY + plot.height * $0.y)
+                    }
+
+                    // Every child is placed in the same coordinate space as the line.
+                    ZStack {
+                        Path { path in
+                            path.addLines(positions)
+                        }
+                        .stroke(Color.blue, lineWidth: 4)
+
+                        ForEach(Array(points.enumerated()), id: \.offset) { index, point in
+                            let position = positions[index]
+
+                            Circle()
+                                .fill(Color.orange.opacity(0.8))
+                                .frame(width: 8, height: 8)
+                                .position(position)
+
+                            if index % 5 == 0 {
+                                Text("\(point.temperature.formatted(.number.precision(.fractionLength(0))))°")
+                                    .font(.system(size: 13))
+                                    .bold()
+                                    .foregroundColor(.glassText)
+                                    .position(x: position.x, y: position.y - 16)
                             }
-                            .stroke(Color.blue, lineWidth: 4) // Increased line width from 2 to 4
-                            
-                            ForEach(Array(points.enumerated()), id: \.offset) { index, point in
-                                let xPosition = width * point.x
-                                let yPosition = height * point.y
-                                
-                                VStack {
-                                    Circle()
-                                        .fill(Color.orange.opacity(0.8))
-                                        .frame(width: 10, height: 10) // Increased point size from 8 to 10
-                                        .position(x: xPosition, y: yPosition)
-                                    
-                                    if index % 5 == 0 {
-                                        Text("\(point.temperature.formatted(.number.precision(.fractionLength(0))))°")
-                                            .font(.system(size: 16))
-                                            .bold()
-                                            .foregroundColor(.glassText)
-                                            .position(x: xPosition, y: yPosition - 39)
-                                    }
-                                    
-                                    Text(point.time)
-                                        .font(.caption)
-                                        .foregroundColor(.glassSecondaryText)
-                                        .position(x: xPosition, y: height - 10)
-                                }
+
+                            if !point.time.isEmpty {
+                                Text(point.time)
+                                    .font(.caption)
+                                    .foregroundColor(.glassSecondaryText)
+                                    .fixedSize()
+                                    .position(x: position.x, y: height - 8)
                             }
                         }
-                        .frame(width: width, height: height)
-                        .scaleEffect(0.8) // Scale the graph to be smaller
                     }
-                    .frame(width: width)
+                    .frame(width: width, height: height)
                 }
             }
         }
