@@ -95,7 +95,11 @@ struct WeatherView: View {
                     
                     // Replace forecast data display with LineGraph
                     VStack {
-                        LineGraph(dataPoints: forecast.list.map { (time: $0.dt_txt, temp: $0.main.temp) })
+                        LineGraph(dataPoints: Array(zip(
+                            ForecastGeometry.dayLabels(unixTimes: forecast.list.map(\.dt),
+                                                       secondsFromGMT: forecast.city.timezone),
+                            forecast.list.map(\.main.temp)
+                        )).map { (time: $0.0, temp: $0.1) })
                             .frame(height: 200) // Set the height of the graph
                             .glassBackground(tint: .blue, opacity: 0.15)
                             .cornerRadius(20)
