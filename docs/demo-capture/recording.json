@@ -1,18 +1,18 @@
 {
-  "recording_run": "https://github.com/RockENZO/MyWeather/actions/runs/39782498315",
-  "recorded_source_sha": "1936b1fa9ef2fc0b3f819dcdd9d4d6e1e16097be",
+  "recording_run": "https://github.com/RockENZO/MyWeather/actions/runs/50977938726",
+  "recorded_source_sha": "82d65d2c2356f48f42d469818f7c5191805dd901",
   "device": "iPhone 17 Pro / iOS 26.5",
   "xcode": "26.6",
   "verification": "testRecordedDemo passed: attribution present, card expands, expanded title stays visible, details disappear after downward drag.",
-  "editing": "Retain source intervals 54.6\u201358.0 and 64.0\u201384.8 seconds; remove simulator/test-runner startup and idle loading. No synthetic UI frames.",
+  "editing": "Retain source intervals 119.5\u2013128.0 and 139.5\u2013156.4 seconds; remove simulator/test-runner startup and idle time. No synthetic UI frames.",
   "gif": {
     "path": "SimulatorScreenRecording.gif",
     "width": 484,
     "height": 1052,
     "fps": 12,
-    "duration_seconds": 24.25,
-    "frames": 291,
-    "sha256": "01f8812e91f43f9c20daf946d5f68a7f102d2e905ee59b6173dfbf196daa9109"
+    "duration_seconds": 25.5,
+    "frames": 306,
+    "sha256": "cd147f14f41648a5edab9a69e67a89728a54069b8a6fd85ad38d8c509915e07b"
   },
   "weather_capture": "manifest.json",
   "scope": "Recorded genuine public API responses, replayed without API credentials in the simulator. No live in-app network or permissions claim."
